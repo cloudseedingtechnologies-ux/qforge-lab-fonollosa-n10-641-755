@@ -1,29 +1,43 @@
-# qforge-lab-fonollosa-n10-641-700
+# qforge-lab-fonollosa-n10-641-755
 
-An **n = 10 Fonollosa-problem search ledger for N = 641..700** (computed on a GPU by an automated research lane), plus a **Lean 4 proof of Sitjar's cyclic lower bound** shape, with a separate audit's caveats.
+An **n = 10 Fonollosa-problem search ledger for N = 641..755** (115 moduli, computed on a GPU by an automated research lane over two campaigns), plus **Lean 4 proofs** of Sitjar's cyclic lower bound and of the two reduction lemmas the search relies on, plus a separate audit's independent replays and caveats.
 
 ## Fonollosa problem and credit
-`A ⊆ Z/N`, `|A| = n` is *valid* if the all-ones multiset is the only size-`n` multiset supported on `A` with sum `sum(A)` (mod N). `N_min(n)` is the least modulus admitting a valid set. Conjecture (Fonollosa, arXiv:2607.08366): `N_min(n) = 2^n − 2^⌊log2 n⌋`. The exhaustive-search method, the engine and the bound `N_min(10) ≥ 569` (plus exact `N_min(8)=248`, `N_min(9)=504`) are due to **Sitjar** (aiXiv:2611.01450). This repo claims none of those. A companion repo (`qforge-lab-lean-fonollosa-bb`) holds the ledger for N = 569..640.
+`A ⊆ Z/N`, `|A| = n` is *valid* if the all-ones multiset is the only size-`n` multiset supported on `A` with sum `sum(A)` (mod N). `N_min(n)` is the least modulus admitting a valid set. Conjecture (Fonollosa, arXiv:2607.08366): `N_min(n) = 2^n − 2^⌊log2 n⌋` (1016 for n = 10). The exhaustive-search method, the CPU engine and the bound `N_min(10) ≥ 569` (plus exact `N_min(8)=248`, `N_min(9)=504`) are due to **Sitjar** (aiXiv:2611.01450). This repo claims none of those. The companion repo `qforge-lab-lean-fonollosa-bb` holds the N = 569..640 ledger.
 
 ## Contents
 | path | what | status |
 |---|---|---|
-| `data/fon10_641_700.csv`, `data/fon10_641_700_lane.jsonl`, `data/engine_logs/` | one row per modulus N = 641..700 (60 rows), each `EMPTY` (0 valid 10-sets found), no overflow flag, total 76,672,310,499,527 search nodes | **lane-computed; independently replayed for N = 641, 643, 647, 653, 659 only (5 of 60)** |
-| `gpu_engine/` | the lane's CUDA kernel, C++ prefix generator, driver | lane code, **not reviewed line by line** |
-| `lean/ANTIGRAVITY_AD2_2_SitjarCyclicBound.lean` | Lean 4.36 development of Sitjar's cyclic lower bound | see below |
-| `tools/check_ledger.py`, `tests/` | consistency check (contiguity, log hashes, parsed log lines) with 4 planted-corruption controls | ours |
+| `data/fon10_641_755.csv` (+ `data/fon10_641_700_lane.jsonl`, `data/fon10_701_755_lane.jsonl`, `data/engine_logs/`) | one row per modulus N = 641..755, each `EMPTY` (0 valid 10-sets), no overflow flag; 191,186,350,446,473 search nodes in total | GPU-engine computed; **8 moduli independently replayed** (below) |
+| `gpu_engine/` (C28) and `gpu_engine/ae2_1/` (C29) | the lane's CUDA kernel, C++ prefix generator, driver | lane code, not reviewed line by line |
+| `lean/ANTIGRAVITY_AD2_2_SitjarCyclicBound.lean` | Sitjar's cyclic bound, ceil branch | see below |
+| `lean/ANTIGRAVITY_AE2_2_FonollosaCompleteCollapse.lean` | arbitrary-coset descent; two-prime collapse for N = p^a q^b | see below |
+| `tools/check_ledger.py`, `tests/` | consistency check (contiguity 641..755, log hashes, parsed log lines) with 4 planted-corruption controls | ours |
 
-## Lean: what is proved
-Namespace `AntigravityAD22Sitjar`, literal `ValidFonSet`. Axioms only `{propext, Classical.choice, Quot.sound}`, no `sorry`, Lean 4.36.0 + Mathlib `fc4f59e5`, accepted by the nanoda second kernel. Negative controls: a `+1` perturbation of the bound and a `sorry` replacement are rejected (`replay/neg_mut_*.out`).
-Theorems: `inal_lower_bound_two_pow` (`2^(n-1) ≤ N`), `sitjar_cyclic_lower_bound` (`2^(n-1) + ⌈(2^(n-1)−1)/(n−1)⌉ ≤ N` for `n ≥ 3`), and the instances `n = 8, 9, 10` (`≥ 147, 288, 569`).
-**Correction to the lane's summary:** the Lean bound is the `ceil` term only. Sitjar's full published bound is `2^(n−1) + max(2n−2, ⌈(2^(n−1)−1)/(n−1)⌉)`; for `n = 10` both give 569 but the `2n−2` branch is not formalised. Nothing in Lean formalises the search engines, so "Lean-certified N_min bounds" would be wrong: the ledger's correctness is **not** formally verified.
+## Lean: what is proved (literal `ValidFonSet`, no extra hypotheses unless stated)
+All files: Lean 4.36.0 + Mathlib `fc4f59e5`, axioms only `{propext, Classical.choice, Quot.sound}`, no `sorry`, accepted by the nanoda second kernel (non-vacuous exports).
+* `SitjarCyclicBound` (7,541 decls): `2^(n-1) + ⌈(2^(n-1)−1)/(n−1)⌉ ≤ N` for `n ≥ 3`; instances n = 8, 9, 10 give 147, 288, 569. Only the ceil branch of Sitjar's `max(2n−2, ⌈…⌉)` is formalised (it dominates for n ≥ 8).
+* `FonollosaCompleteCollapse` (4,895 decls):
+  - `fonollosa_arbitrary_coset_descent`: if `p ∣ N`, `0 < p`, and all pairwise differences of a valid `n`-set `A ⊆ Z/N` are divisible by `p` (i.e. `A` lies in **any** single coset of `pZ/N`), then a valid `n`-set exists in `Z/(N/p)`.
+  - `fonollosa_unconditional_two_prime_collapse`: for `N = p^a q^b` (`p, q` prime), `n ≥ 1`, a valid `A` with **no unit difference** yields a valid `n`-set in `Z/(N/p)` or `Z/(N/q)`. No divisibility hypothesis is assumed.
+  These close the two gaps noted in our C27 review (zero-coset-only descent; assumed p-or-q divisibility). Our mutants (drop the coset hypothesis; drop the no-unit hypothesis) fail to compile.
+* How they are used: both GPU runs skip the no-unit-difference branch (`nu_skipped_by_theorem = True`) exactly for the moduli with at most two distinct prime factors: 38 of 641..700 and 35 of 701..755 (we recomputed ω(N) for every row: 0 skips with ω ≥ 3, 0 omissions with ω ≤ 2). The 641..700 run used this skip before the collapse theorem was proved (C28); it is justified retroactively by the C29 Lean file. For those N the theorem sends any such valid set to a modulus ≤ 755/2 < 569, contradicting Sitjar's bound. The theorem is applied by hand-written engine logic; nothing formally connects the binary to the Lean statement.
 
-## The ledger and what follows from it
-If the engine is correct and every row is right, no valid 10-set exists for any `N ≤ 700`, i.e. `N_min(10) ≥ 701` (using Sitjar's `≥ 569` and the C27 ledger 569..640). The Fonollosa value is 1016, so **701..1015 remains open**. Not a proof of the conjecture.
+## The ledger and what follows
+If the GPU engine is correct, there is no valid 10-set for any N ≤ 755, so `N_min(10) ≥ 756` (using Sitjar's `≥ 569` and the companion 569..640 ledger). **756..1015 remains open.** Not a proof of Fonollosa's conjecture, and "proven lower bound" would be an overstatement: the claim is conditional on the engine for every unreplayed modulus.
 
-Caveats:
-* The GPU engine is **not Sitjar's engine** and its node counts are not comparable with his (N = 641: 3.41e11 nodes vs 1.71e9 for Sitjar's binary, ~200x more).
-* `check_ledger.py` checks self-consistency, not correctness.
+## Independent replays (Sitjar's CPU engine, sha256 `822a0ca1…`, mode `nf`, not redistributed; a different search engine)
+| N | who | result | Sitjar nodes | wall |
+|---|---|---|---|---|
+| 641, 643, 647, 653, 659 | us (C28 review) | found=0, verify_fail=0 | see `replay/sitjar_6*.log` | — |
+| 701 | lane (C29) | found=0, verify_fail=0 | 3,412,177,784 | 931 s |
+| 709 | lane (C29) | found=0, verify_fail=0 | 3,721,525,602 | 1048 s |
+| 701 | us (C29 review) | found=0, verify_fail=0 (node and per-level counts identical to the lane's) | 3,412,177,784 | 1736 s |
+| 729 | us (C29 review) | found=0, verify_fail=0 | 6,809,690,781 | 3121 s |
+| 714 | us (C29 review) | **not completed** (stopped at our 67-min time cap; no result claimed) | — | — |
 
-## Independent replay (ours)
-We ran Sitjar's published engine (binary sha256 `822a0ca1…`, mode `nf`, not redistributed) on **N = 641, 643, 647, 653, 659**: all `found=0 verify_fail=0` (EMPTY); nodes 1.71e9, 1.75e9, 1.83e9, 1.97e9, 2.12e9, 840-1040 s each on one core (`replay/sitjar_*.log`). This **agrees with the GPU ledger's EMPTY** for those five moduli, using a different search engine. The other 55 rows are unreplayed (about 15-20 min CPU each, ~17 CPU-hours total); the GPU kernel itself was not otherwise validated by us.
+Logs: `replay/sitjar_6*.log` (C28) and `replay/c29/` (C29). All 641..755 moduli except 641, 643, 647, 653, 659, 701, 709, 729 rest on the GPU engine alone.
+Node counts are not comparable between engines (the GPU engine counts about 200x more nodes).
+
+## Re-checking
+See `CHECKING.md`. MIT licensed. `PROVENANCE_SHA256.txt` lists original hashes of path-redacted files.

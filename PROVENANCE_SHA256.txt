@@ -3,3 +3,6 @@ a0b7367a44b639cae4208985b2f57bef54809f80c06ea67ffebdc36a030a0666  ./data/fon10_6
 2a735b83f6778e313c1cdf0702c0aa40be038b751a52a876940df55561cf72dc  ./replay/neg_mut_sitjar_sorry.out  (original, before path redaction)
 20be29cdf8b9c595affcc1bed2c89b5f252986fc0465398eb059ebfbf2a3f5c0  ./replay/lean_axioms.txt  (original, before path redaction)
 9b46d14c80954324bb4522c5de7129c4482d0362203ffe0739f37a21735eba0d  ./replay/neg_mut_sitjar_plus1.out  (original, before path redaction)
+ff6c986b7425de9bb567504ce205bf8486fc1accb3a4665597033dbc03a0cd15  ./gpu_engine/ae2_1/ANTIGRAVITY_ae2_1_fon10_gpu_push.py  (original, before path redaction; C29 addition)
+971b3aaafbf7a53ca7cc45ee1c9c759430b78bef213995a86085afcaa2667e26  ./data/fon10_701_755_lane.jsonl  (original, before path redaction; C29 addition)
+e6dda41b53568f8127cf4f0e64367090ae11cfed8cdb611c7368230ec3f8b87d  ./replay/c29/lean_collapse_axioms.txt  (original, before path redaction; C29 addition)

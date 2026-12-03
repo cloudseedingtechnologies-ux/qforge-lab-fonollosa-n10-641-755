@@ -1,0 +1,5 @@
+LEAN_OK_NANODA_OK ANTIGRAVITY_AE2_2_FonollosaCompleteCollapse.lean log=/path/to/lab/external/agent-access/work/lean/lean436_ANTIGRAVITY_AE2_2_FonollosaCompleteCollapse.log
+'AntigravityAE22Collapse.fonollosa_arbitrary_coset_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AntigravityAE22Collapse.zmod_nonunit_two_prime_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AntigravityAE22Collapse.fonollosa_unconditional_two_prime_collapse' depends on axioms: [propext,
+rc=0

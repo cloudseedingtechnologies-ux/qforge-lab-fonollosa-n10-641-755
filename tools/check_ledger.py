@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Consistency check of data/fon10_641_700.csv against data/engine_logs/*.log (run from repo root; ledger path overridable by argv[1]).
-Checks: N = 641..700 contiguous, all EMPTY with 0 hits and no overflow, log sha256 matches, and the log's own one-line summary
+"""Consistency check of data/fon10_641_755.csv against data/engine_logs/*.log (run from repo root; ledger path overridable by argv[1]).
+Checks: N = 641..755 contiguous, all EMPTY with 0 hits and no overflow, log sha256 matches, and the log's own one-line summary
 (total_nodes, gpu_nodes, hits, status) equals the ledger row. Exit 0 only if everything holds. Checks consistency, NOT engine correctness."""
 import csv, hashlib, re, sys
-path = sys.argv[1] if len(sys.argv) > 1 else 'data/fon10_641_700.csv'
+path = sys.argv[1] if len(sys.argv) > 1 else 'data/fon10_641_755.csv'
 logdir = sys.argv[2] if len(sys.argv) > 2 else 'data/engine_logs'
 rows = list(csv.DictReader(open(path)))
-ok = [int(r['N']) for r in rows] == list(range(641, 701))
+ok = [int(r['N']) for r in rows] == list(range(641, 756))
 pat = re.compile(r'n=(\d+) N=(\d+) status=(\w+) total_hits=(\d+) total_nodes=(\d+) gpu_nodes=(\d+) .*overflow=(\w+)')
 tot = 0
 for r in rows:
