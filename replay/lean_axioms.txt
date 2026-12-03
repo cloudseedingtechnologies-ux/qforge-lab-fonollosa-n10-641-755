@@ -1,0 +1,5 @@
+LEAN_OK_NANODA_OK ANTIGRAVITY_AD2_2_SitjarCyclicBound.lean log=/path/to/lab/external/agent-access/work/lean/lean436_ANTIGRAVITY_AD2_2_SitjarCyclicBound.log
+'AntigravityAD22Sitjar.inal_lower_bound_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AntigravityAD22Sitjar.sitjar_cyclic_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AntigravityAD22Sitjar.sitjar_n10_ge_569' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0

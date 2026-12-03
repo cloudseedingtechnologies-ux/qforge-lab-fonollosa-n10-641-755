@@ -1,0 +1,1 @@
+n=10 N=649 status=EMPTY total_hits=0 total_nodes=420973846836 gpu_nodes=420969741012 n_prefixes=2261928 omega=2 nu_skipped=True nu_nodes=0 overflow=False cpu_prefix_ms=1869.496 gpu_wall_s=10.3838 total_wall_s=12.2594
